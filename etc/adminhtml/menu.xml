@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Backend:etc/menu.xsd">
+    <menu>
+        <add id="Thinkbeat_Logviewer::logviewer" title="Log Viewer" module="Thinkbeat_Logviewer" sortOrder="60" resource="Thinkbeat_Logviewer::logviewer"/>
+        <add id="Thinkbeat_Logviewer::files" title="Manage Logs" module="Thinkbeat_Logviewer" sortOrder="10" parent="Thinkbeat_Logviewer::logviewer" action="thinkbeat_logviewer/index/index" resource="Thinkbeat_Logviewer::logviewer"/>
+        <add id="Thinkbeat_Logviewer::configuration" title="Configuration" module="Thinkbeat_Logviewer" sortOrder="20" parent="Thinkbeat_Logviewer::logviewer" action="adminhtml/system_config/edit/section/thinkbeat_logviewer" resource="Thinkbeat_Logviewer::config"/>
+    </menu>
+</config>

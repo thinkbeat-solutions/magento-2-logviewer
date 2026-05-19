@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+    <default>
+        <thinkbeat_logviewer>
+            <general>
+                <enabled>1</enabled>
+                <lines_to_show>500</lines_to_show>
+                <files_per_page>20</files_per_page>
+                <default_sort_column>updated_at</default_sort_column>
+                <default_sort_dir>desc</default_sort_dir>
+                <allowed_file_types>log,txt</allowed_file_types>
+                <allow_delete>1</allow_delete>
+                <allow_download>1</allow_download>
+            </general>
+        </thinkbeat_logviewer>
+    </default>
+</config>

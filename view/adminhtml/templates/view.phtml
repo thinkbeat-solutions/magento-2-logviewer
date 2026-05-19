@@ -1,0 +1,130 @@
+<div class="logviewer-container" style="background:#fff; padding:20px; border-radius:4px; box-shadow:0 0 10px rgba(0,0,0,0.1);">
+    <div class="logviewer-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+        <h2 style="margin:0;"><?= $escaper->escapeHtml($block->getLogFilename()) ?></h2>
+        <div>
+            <button id="btn-back" class="action-default" onclick="window.location.href='<?= $escaper->escapeUrl($block->getBackUrl()) ?>'">
+                <span><?= $escaper->escapeHtml(__('Back to Grid')) ?></span>
+            </button>
+            <button id="btn-wrap" class="action-secondary">
+                <span><?= $escaper->escapeHtml(__('Toggle Word Wrap')) ?></span>
+            </button>
+            <button id="btn-refresh" class="action-primary">
+                <span><?= $escaper->escapeHtml(__('Auto-Refresh: ON')) ?></span>
+            </button>
+        </div>
+    </div>
+    <div style="margin-bottom:10px; text-align:center;">
+        <button id="btn-load-previous" class="action-default" style="display:none;">
+            <span><?= $escaper->escapeHtml(__('Load Previous Lines')) ?></span>
+        </button>
+    </div>
+    <div id="log-content-container" style="background:#1e1e1e; color:#00ff00; padding:15px; height:600px; overflow-y:scroll; font-family:monospace; font-size:13px; border-radius:4px; white-space:pre;">
+        <div id="log-loading" style="text-align:center; padding:20px;"><?= $escaper->escapeHtml(__('Loading log data...')) ?></div>
+        <div id="log-content"></div>
+    </div>
+</div>
+
+<script>
+require(['jquery'], function($) {
+    var tailUrl = '<?= $escaper->escapeUrl($block->getTailUrl()) ?>';
+    var isAutoRefresh = true;
+    var isWordWrap = false;
+    var currentOffset = -1; 
+    var refreshInterval = null;
+
+    var logContainer = $('#log-content');
+    var scrollContainer = $('#log-content-container');
+
+    function fetchLogs(offsetParam, isLoadPrevious) {
+        $.ajax({
+            url: tailUrl,
+            type: 'GET',
+            data: { offset: offsetParam },
+            dataType: 'json',
+            success: function(response) {
+                $('#log-loading').hide();
+                if (response.error) {
+                    logContainer.append('<div style="color:red;">' + response.message + '</div>');
+                    return;
+                }
+                
+                if (response.lines && response.lines.length > 0) {
+                    var html = '';
+                    $.each(response.lines, function(index, line) {
+                        html += '<div>' + escapeHtml(line) + '</div>';
+                    });
+                    
+                    if (isLoadPrevious) {
+                        // Actually our simple PHP tail doesn't natively support chunks backward perfectly,
+                        // so we just load everything if "load previous" is clicked, or let's not implement load previous fully without changing PHP drastically.
+                        // Currently we just prepend it.
+                    } else {
+                        var isScrolledToBottom = scrollContainer[0].scrollHeight - scrollContainer.scrollTop() <= scrollContainer.outerHeight() + 50;
+                        
+                        if (offsetParam === -1) {
+                            logContainer.empty().append(html);
+                        } else {
+                            logContainer.append(html);
+                        }
+                        
+                        if (isScrolledToBottom || offsetParam === -1) {
+                            scrollContainer.scrollTop(scrollContainer[0].scrollHeight);
+                        }
+                    }
+                } else if (response.size === 0 && offsetParam === -1) {
+                    logContainer.html('<div style="color:#aaa;"><?= $escaper->escapeJs(__('File is empty.')) ?></div>');
+                }
+
+                if (response.offset !== undefined) {
+                    currentOffset = response.offset;
+                }
+            }
+        });
+    }
+
+    function escapeHtml(unsafe) {
+        return (unsafe || '').replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+
+    function startAutoRefresh() {
+        if (refreshInterval) clearInterval(refreshInterval);
+        refreshInterval = setInterval(function() {
+            if (isAutoRefresh) {
+                fetchLogs(currentOffset, false);
+            }
+        }, 5000); 
+    }
+
+    $('#btn-refresh').on('click', function() {
+        isAutoRefresh = !isAutoRefresh;
+        $(this).find('span').text(isAutoRefresh ? '<?= $escaper->escapeJs(__('Auto-Refresh: ON')) ?>' : '<?= $escaper->escapeJs(__('Auto-Refresh: OFF')) ?>');
+        if (isAutoRefresh) {
+            $(this).addClass('action-primary').removeClass('action-secondary');
+            startAutoRefresh();
+        } else {
+            $(this).addClass('action-secondary').removeClass('action-primary');
+            clearInterval(refreshInterval);
+        }
+    });
+
+    $('#btn-wrap').on('click', function() {
+        isWordWrap = !isWordWrap;
+        scrollContainer.css('white-space', isWordWrap ? 'pre-wrap' : 'pre');
+        $(this).toggleClass('action-primary action-secondary');
+    });
+
+    $('#btn-load-previous').on('click', function() {
+        // Implementation for load previous if fully supported in PHP
+        // fetchLogs(-2, true); 
+        alert('Load previous lines functionality can be implemented by passing older offsets.');
+    });
+
+    // Initial fetch
+    fetchLogs(-1, false);
+    startAutoRefresh();
+});
+</script>

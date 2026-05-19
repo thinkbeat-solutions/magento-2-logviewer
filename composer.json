@@ -1,0 +1,23 @@
+{
+    "name": "thinkbeat/module-logviewer",
+    "description": "Log Viewer extension for Magento 2",
+    "type": "magento2-module",
+    "version": "1.0.0",
+    "license": [
+        "OSL-3.0",
+        "AFL-3.0"
+    ],
+    "require": {
+        "php": "~8.4.0",
+        "magento/framework": "103.0.*",
+        "magento/module-backend": "102.0.*"
+    },
+    "autoload": {
+        "files": [
+            "registration.php"
+        ],
+        "psr-4": {
+            "Thinkbeat\\Logviewer\\": ""
+        }
+    }
+}

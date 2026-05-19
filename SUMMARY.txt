@@ -1,0 +1,37 @@
+Thinkbeat Log Viewer - Module Summary & Features
+
+Overview
+--------
+The Thinkbeat Log Viewer (Thinkbeat_Logviewer) is a custom Magento 2 extension designed to simplify system administration by allowing store administrators to monitor, manage, and analyze system log files directly from the Magento 2 backend interface, eliminating the need for direct server access (SSH/SFTP).
+
+Key Features
+------------
+1. Admin Grid Interface
+   - Provides a comprehensive grid listing all log files located in the Magento 'var/log' directory.
+   - Displays important file metadata: File Name, File Size, and Last Updated Time.
+   - Supports sorting and filtering to quickly find specific log files.
+   - Built securely with Magento UI components using a custom Data Provider.
+
+2. Live Log Tailing (Real-time Viewing)
+   - Allows administrators to open and view the contents of log files within the browser.
+   - Features a "Tail" functionality that automatically loads the most recent lines of the log file.
+   - Auto-refreshes (live tail) so administrators can view new log entries in real-time as they are written to the file, which is highly beneficial for debugging live issues.
+
+3. Log Downloading
+   - Provides a one-click action to download any log file directly to the user's local machine for deeper analysis or archiving.
+
+4. Log Deletion
+   - Allows administrators to delete old or oversized log files to free up server disk space directly from the admin panel.
+
+5. Extensive Configuration Options (Store > Configuration > Thinkbeat > Log Viewer)
+   - Enable/Disable the entire module functionally.
+   - Security controls: Toggle specific actions like Allow Download and Allow Delete.
+   - View preferences: Configure default sorting column and direction.
+   - Display limits: Control 'Lines to Show' for the tail view to prevent memory exhaustion on large files.
+   - Custom File Support: Define exactly which file extensions are allowed to be shown in the grid (e.g., log, txt).
+
+Security & Performance
+----------------------
+- Admin Authorization: Protected by 'Thinkbeat_Logviewer::logviewer' ACL resource to ensure only authorized admins can access log data.
+- Safe Paths: Uses strict path validation to prevent directory traversal attacks (ensuring only files within var/log are accessible).
+- Optimized Reading: Loads only necessary lines from the end of the file when tailing, ensuring that even gigabyte-sized log files do not cause PHP memory limits to be exceeded or pages to crash.
